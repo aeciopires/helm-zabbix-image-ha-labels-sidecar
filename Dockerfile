@@ -1,6 +1,6 @@
 # Image of the HA labels sidecar of the Zabbix Helm chart. See README.md.
 # The version of kubectl comes from the Alpine release. Dependabot updates the tag of the base image
-FROM alpine:3.24
+FROM alpine:3.25
 
 LABEL org.opencontainers.image.title="zabbix-server-ha-label-manager" \
       org.opencontainers.image.description="Sidecar of the Zabbix Helm chart that labels the Zabbix Server pods as active or standby HA nodes" \
