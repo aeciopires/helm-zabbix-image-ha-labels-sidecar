@@ -113,7 +113,7 @@ See the [local tests](docs/local-tests.md), including the test with the Helm cha
 │   │   ├── bug_report.md
 │   │   └── feature_request.md
 │   ├── workflows
-│   │   ├── docker.build.yml        # Builds and publishes the image on push to main
+│   │   ├── docker.build.yml        # Builds and publishes the image and creates the release on push to main
 │   │   └── tests.yaml              # Lints and tests the image in kind on pull requests
 │   ├── CODEOWNERS
 │   ├── dependabot.yml              # Updates the GitHub Actions and the base image
@@ -136,12 +136,12 @@ See the [local tests](docs/local-tests.md), including the test with the Helm cha
 
 ## Release process
 
-There are no releases or git tags: each push to ``main`` that changes the image publishes a new tag. Publishing is restricted to the maintainers (see [CONTRIBUTING.md](CONTRIBUTING.md#for-code-maintainers-only)).
+Each push to ``main`` that changes the image publishes a new image tag ``<timestamp>`` and creates the git tag and the [GitHub release](https://github.com/zabbix-community/helm-zabbix-image-ha-labels-sidecar/releases) with the same name. To push to ``main`` without publishing an image and a release, add ``[skip ci]`` to the commit message. Publishing is restricted to the maintainers (see [CONTRIBUTING.md](CONTRIBUTING.md#for-code-maintainers-only)).
 
 ```mermaid
 flowchart TD
     A[Merge the pull request into main] --> B["docker.build.yml builds the image<br/>linux/amd64 and linux/arm64"]
-    B --> C["publishes the tag &lt;timestamp&gt;"]
+    B --> C["publishes the image tag &lt;timestamp&gt;<br/>and creates the git tag and the GitHub release &lt;timestamp&gt;"]
     C --> D["update zabbixServer.zabbixServerHA.haLabelsSidecar.image.tag<br/>in values.yaml of the Helm chart"]
     D --> E["test the chart (the lint job of its CI checks that the tag exists)"]
     E --> F[release a new version of the Helm chart]

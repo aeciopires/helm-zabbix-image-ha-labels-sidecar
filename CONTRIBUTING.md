@@ -95,12 +95,12 @@ References:
 
 ## For code maintainers only
 
-There are no releases or git tags in this repository. Each push to the ``main`` branch that changes the image (documentation and test changes are ignored) runs the [docker.build.yml](.github/workflows/docker.build.yml) workflow, which builds the image for ``linux/amd64`` and ``linux/arm64`` and publishes the tag ``<timestamp>``. The workflow can also be started manually (``workflow_dispatch``), e.g. to rebuild the image with the latest Alpine packages.
+Each push to the ``main`` branch that changes the image (documentation, tests, ``mise.toml`` and ``Makefile`` changes are ignored) runs the [docker.build.yml](.github/workflows/docker.build.yml) workflow, which builds the image for ``linux/amd64`` and ``linux/arm64``, publishes the image tag ``<timestamp>`` and creates the git tag and the [GitHub release](https://github.com/zabbix-community/helm-zabbix-image-ha-labels-sidecar/releases) ``<timestamp>``, with release notes generated from the merged pull requests. The workflow can also be started manually (``workflow_dispatch``) on ``main``, e.g. to rebuild the image with the latest Alpine packages. To push to ``main`` without publishing an image and a release, add ``[skip ci]`` to the commit message (for a pull request, to the title of the merge commit).
 
 To publish a new image:
 
 - Review and merge the pull requests, including the ones of Dependabot, which update the base image (and so ``kubectl``) and the GitHub Actions.
-- Wait for the ``Docker Build and Push`` workflow and get the new tag in https://github.com/zabbix-community/helm-zabbix-image-ha-labels-sidecar/pkgs/container/zabbix-server-ha-label-manager
+- Wait for the ``Docker Build and Push`` workflow and get the new tag in https://github.com/zabbix-community/helm-zabbix-image-ha-labels-sidecar/releases or https://github.com/zabbix-community/helm-zabbix-image-ha-labels-sidecar/pkgs/container/zabbix-server-ha-label-manager. If needed, edit the generated release notes.
 - In the [Helm chart](https://github.com/zabbix-community/helm-zabbix), update ``zabbixServer.zabbixServerHA.haLabelsSidecar.image.tag`` in ``charts/zabbix/values.yaml`` with the new tag, test the chart and release a new version of it. The ``lint`` job of the CI of the chart fails if the tag is not published.
 
 # About Visual Code (VSCode)

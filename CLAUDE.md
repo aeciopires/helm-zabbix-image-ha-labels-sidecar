@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository overview
 
-This repo builds the image `ghcr.io/zabbix-community/zabbix-server-ha-label-manager`, the "HA labels sidecar" of the Zabbix Server pods of the Zabbix Helm chart (`zabbix-community/helm-zabbix`, `charts/zabbix/templates/deployment-zabbix-server.yaml`, container `ha-labels-sidecar`) when `zabbixServer.zabbixServerHA.enabled=true`. It labels its own pod `zabbix.com/server-ha-role=active|standby`; the chart's Zabbix Server Service selects `active`. There is no release/tag process: each push to `main` publishes a `<timestamp>` tag.
+This repo builds the image `ghcr.io/zabbix-community/zabbix-server-ha-label-manager`, the "HA labels sidecar" of the Zabbix Server pods of the Zabbix Helm chart (`zabbix-community/helm-zabbix`, `charts/zabbix/templates/deployment-zabbix-server.yaml`, container `ha-labels-sidecar`) when `zabbixServer.zabbixServerHA.enabled=true`. It labels its own pod `zabbix.com/server-ha-role=active|standby`; the chart's Zabbix Server Service selects `active`. Each push to `main` that changes the image (`.github/workflows/docker.build.yml`) publishes the image tag `<timestamp>` and creates the git tag and GitHub release `<timestamp>` (release notes generated from the PRs). `[skip ci]` in the commit message skips it.
 
 ## Common commands
 
