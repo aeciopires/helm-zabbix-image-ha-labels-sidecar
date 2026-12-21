@@ -30,16 +30,31 @@ if [ -z "${label_name}" ] || [ -z "${pod_name}" ]; then
     exit 1
 fi
 
+# The numeric variables must be integers: otherwise each test "[ ... -gt ... ]" fails and the label is always standby
+for var in ACTIVE_PROCESS_THRESHOLD:"${threshold}" SLEEP_TIME:"${sleep_time}" LABEL_REFRESH_INTERVAL:"${refresh_interval}"; do
+    case "${var#*:}" in
+        ''|*[!0-9]*)
+            log "ERROR: ${var%%:*} must be a non-negative integer, got '${var#*:}'"
+            exit 1
+            ;;
+    esac
+done
+if [ "${sleep_time}" -eq 0 ]; then
+    log "ERROR: SLEEP_TIME must be greater than 0"
+    exit 1
+fi
+
 # Stop quickly when the pod is deleted: as PID 1, the shell ignores SIGTERM without a trap
-trap 'log "received a signal, stopping"; exit 0' TERM INT
+sleep_pid=""
+trap 'log "received a signal, stopping"; [ -n "${sleep_pid}" ] && kill "${sleep_pid}" 2>/dev/null; exit 0' TERM INT
 
 # Number of processes whose command line contains zabbix_server. Zabbix changes the command line of its processes to
 # describe them, e.g. "/usr/sbin/zabbix_server: poller #1 [got 0 values in 0.00 sec, idle 5 sec]"
 count_zabbix_processes() {
     count=0
     for cmdline in /proc/[0-9]*/cmdline; do
-        # processes can end during the loop
-        args=$(tr '\0' ' ' < "${cmdline}" 2>/dev/null) || continue
+        # processes can end during the loop. 2>/dev/null comes first, so it also hides the error of the redirection
+        args=$(tr '\0' ' ' 2>/dev/null < "${cmdline}") || continue
         case "${args}" in
             *zabbix_server*) count=$((count + 1)) ;;
         esac
@@ -88,5 +103,7 @@ while true; do
 
     # sleep in the background, so the trap runs as soon as a signal arrives
     sleep "${sleep_time}" &
-    wait $!
+    sleep_pid=$!
+    wait "${sleep_pid}"
+    sleep_pid=""
 done

@@ -81,6 +81,8 @@ When the active node fails, a standby node starts all the processes, its sidecar
 | ``SLEEP_TIME`` | ``5`` | Seconds between checks |
 | ``LABEL_REFRESH_INTERVAL`` | ``300`` | Seconds between reads of the current label from the Kubernetes API |
 
+The numeric variables must be non-negative integers (``SLEEP_TIME`` greater than ``0``); otherwise the sidecar logs an error and exits.
+
 ## Kubernetes requirements
 
 - The pod must share the process namespace: ``shareProcessNamespace: true``.
