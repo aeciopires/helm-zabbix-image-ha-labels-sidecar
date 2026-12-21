@@ -18,7 +18,7 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 
 log() { echo "### $(date -u +%H:%M:%S) $*"; }
 
-if ! kind get clusters 2>/dev/null | grep -qx "${KIND_CLUSTER_NAME}"; then
+if ! grep -qx "${KIND_CLUSTER_NAME}" <<<"$(kind get clusters 2>/dev/null)"; then
     log "creating the kind cluster ${KIND_CLUSTER_NAME}"
     kind create cluster --name "${KIND_CLUSTER_NAME}" --wait 180s
 fi
