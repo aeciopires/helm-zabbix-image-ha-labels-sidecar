@@ -1,7 +1,8 @@
 name: Docker Build and Push
 
-# Each run publishes the tag <timestamp>. After a run, update zabbixServer.zabbixServerHA.haLabelsSidecar.image.tag in
-# the Helm chart. See the "Release process" section of README.md.
+# Each run on main publishes the image tag <timestamp> and creates the git tag and the GitHub release <timestamp>. After a
+# run, update zabbixServer.zabbixServerHA.haLabelsSidecar.image.tag in the Helm chart. See the "Release process" section
+# of README.md. To push to main without a new image and release, add [skip ci] to the commit message.
 on:
   push:
     branches:
@@ -11,6 +12,10 @@ on:
       - 'docs/**'
       - 'tests/**'
       - 'LICENSE'
+      - '.gitignore'
+      - 'mise.toml'
+      - 'Makefile'
+      - '.github/dependabot.yml'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/PULL_REQUEST_TEMPLATE.md'
       - '.github/CODEOWNERS'
@@ -30,7 +35,7 @@ jobs:
         id: set-timestamp
         run: |
           build_timestamp=$(date -u +%Y%m%d%H%M%S)
-          echo "BUILD_TIMESTAMP=$build_timestamp" >> $GITHUB_OUTPUT
+          echo "BUILD_TIMESTAMP=$build_timestamp" >> "$GITHUB_OUTPUT"
 
   build-and-push:
     name: Build and Push Multi-Arch Image
@@ -68,3 +73,32 @@ jobs:
           push: true
           tags: |
             ${{ env.IMAGE_NAME }}:${{ env.BUILD_TIMESTAMP }}
+
+  release:
+    name: Create Git Tag and GitHub Release
+    needs: [set-timestamp, build-and-push]
+    # workflow_dispatch can run on other branches: only images built from main are released
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TIMESTAMP: ${{ needs.set-timestamp.outputs.build-timestamp }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    permissions:
+      contents: write
+    steps:
+      - name: Create the tag and the release
+        run: |
+          notes="## Image \`${BUILD_TIMESTAMP}\`
+
+          Published to \`${IMAGE_NAME}:${BUILD_TIMESTAMP}\` for \`linux/amd64\` and \`linux/arm64\`.
+
+          To use it in the [Zabbix Helm chart](https://github.com/zabbix-community/helm-zabbix), set \`zabbixServer.zabbixServerHA.haLabelsSidecar.image.tag: \"${BUILD_TIMESTAMP}\"\`.
+          "
+          # The release notes of GitHub (pull requests since the last release) are appended to the notes above
+          gh release create "${BUILD_TIMESTAMP}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${GITHUB_SHA}" \
+            --title "${BUILD_TIMESTAMP}" \
+            --notes "${notes}" \
+            --generate-notes \
+            --latest
